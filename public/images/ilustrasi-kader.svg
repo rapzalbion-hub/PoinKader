@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" role="img" aria-label="Ilustrasi Kader IPNU dan IPPNU Desa Nglarangan menggunakan POIN KADER">
+  <rect width="560" height="400" rx="20" fill="#F8FAF7"/>
+  <!-- Soft decorative circles -->
+  <circle cx="110" cy="90" r="64" fill="#D1FAE5" opacity="0.55"/>
+  <circle cx="465" cy="310" r="72" fill="#D1FAE5" opacity="0.5"/>
+
+  <!-- Dashboard preview card in center -->
+  <rect x="130" y="46" width="300" height="214" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="130" y="46" width="300" height="38" rx="16" fill="#065F46"/>
+  <rect x="130" y="68" width="300" height="16" fill="#065F46"/>
+  <circle cx="152" cy="65" r="5" fill="#10B981"/>
+  <circle cx="168" cy="65" r="5" fill="#D1FAE5" opacity="0.7"/>
+  <rect x="184" y="60" width="110" height="10" rx="5" fill="#FFFFFF" opacity="0.88"/>
+
+  <!-- Mini KPI blocks inside card -->
+  <rect x="150" y="100" width="120" height="58" rx="10" fill="#F8FAF7" stroke="#E2E8F0"/>
+  <text x="164" y="121" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#64748B">TOTAL POIN</text>
+  <text x="164" y="144" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#047857">245</text>
+
+  <rect x="286" y="100" width="124" height="58" rx="10" fill="#F8FAF7" stroke="#E2E8F0"/>
+  <text x="300" y="121" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#64748B">PRESENSI QR</text>
+  <rect x="300" y="131" width="74" height="16" rx="8" fill="#D1FAE5"/>
+  <text x="337" y="142" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="9" font-weight="700" fill="#065F46">TERVERIFIKASI</text>
+
+  <!-- Mini Leaderboard bars -->
+  <rect x="150" y="174" width="260" height="14" rx="7" fill="#E2E8F0"/>
+  <rect x="150" y="174" width="205" height="14" rx="7" fill="#047857"/>
+  <rect x="150" y="198" width="260" height="14" rx="7" fill="#E2E8F0"/>
+  <rect x="150" y="198" width="165" height="14" rx="7" fill="#10B981"/>
+  <rect x="150" y="222" width="260" height="14" rx="7" fill="#E2E8F0"/>
+  <rect x="150" y="222" width="130" height="14" rx="7" fill="#34D399"/>
+
+  <!-- Left Figure: Kader Putra (IPNU - Peci Hitam & Jas Hijau) -->
+  <g transform="translate(46, 175)">
+    <rect x="10" y="128" width="110" height="66" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <text x="65" y="152" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#065F46">Kader IPNU</text>
+    <text x="65" y="168" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="9.5" fill="#64748B">Pelajar Putra NU</text>
+    <rect x="31" y="176" width="68" height="12" rx="6" fill="#D1FAE5"/>
+    <!-- Body -->
+    <path d="M26 128 C26 95, 104 95, 104 128 Z" fill="#047857"/>
+    <path d="M55 100 L65 124 L75 100 Z" fill="#FFFFFF"/>
+    <!-- Head -->
+    <circle cx="65" cy="70" r="24" fill="#FDE6C4"/>
+    <!-- Peci -->
+    <path d="M42 62 C44 42, 86 42, 88 62 Z" fill="#1E293B"/>
+    <rect x="42" y="57" width="46" height="7" rx="3" fill="#0F172A"/>
+    <!-- Smile -->
+    <circle cx="57" cy="72" r="2.2" fill="#1E293B"/>
+    <circle cx="73" cy="72" r="2.2" fill="#1E293B"/>
+    <path d="M59 81 Q65 86 71 81" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Right Figure: Kader Putri (IPPNU - Hijab & Jas Hijau) -->
+  <g transform="translate(384, 175)">
+    <rect x="10" y="128" width="110" height="66" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <text x="65" y="152" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#065F46">Kader IPPNU</text>
+    <text x="65" y="168" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="9.5" fill="#64748B">Pelajar Putri NU</text>
+    <rect x="31" y="176" width="68" height="12" rx="6" fill="#E0F2FE"/>
+    <!-- Body -->
+    <path d="M26 128 C26 95, 104 95, 104 128 Z" fill="#065F46"/>
+    <!-- Hijab -->
+    <path d="M36 74 C36 42, 94 42, 94 74 L98 118 C82 126, 48 126, 32 118 Z" fill="#10B981"/>
+    <!-- Face -->
+    <circle cx="65" cy="73" r="20" fill="#FDE6C4"/>
+    <circle cx="58" cy="72" r="2.1" fill="#1E293B"/>
+    <circle cx="72" cy="72" r="2.1" fill="#1E293B"/>
+    <path d="M59 81 Q65 86 71 81" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Center QR Badge floating below dashboard -->
+  <g transform="translate(226, 286)">
+    <rect width="108" height="80" rx="14" fill="#FFFFFF" stroke="#047857" stroke-width="2"/>
+    <rect x="16" y="14" width="22" height="22" rx="4" fill="#065F46"/>
+    <rect x="21" y="19" width="12" height="12" rx="2" fill="#FFFFFF"/>
+    <rect x="24" y="22" width="6" height="6" fill="#065F46"/>
+    <rect x="70" y="14" width="22" height="22" rx="4" fill="#065F46"/>
+    <rect x="75" y="19" width="12" height="12" rx="2" fill="#FFFFFF"/>
+    <rect x="78" y="22" width="6" height="6" fill="#065F46"/>
+    <rect x="44" y="16" width="8" height="8" fill="#10B981"/>
+    <rect x="56" y="26" width="8" height="8" fill="#047857"/>
+    <rect x="44" y="34" width="10" height="8" fill="#047857"/>
+    <text x="54" y="64" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#065F46">SCAN QR HADIR</text>
+  </g>
+</svg>

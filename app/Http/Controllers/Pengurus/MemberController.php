@@ -66,7 +66,12 @@ class MemberController extends Controller
 
         return redirect()
             ->route('pengurus.members.show', $member)
-            ->with('success', "Akun anggota {$member->full_name} berhasil dibuat.");
+            ->with('success', "Akun anggota {$member->full_name} berhasil dibuat.")
+            ->with('generated_credentials', [
+                'member_code' => $member->member_code,
+                'username' => $member->user->username,
+                'password' => $this->memberService->generateInitialPassword($member->full_name, (string) $member->phone),
+            ]);
     }
 
     public function show(Member $member): View

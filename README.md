@@ -74,6 +74,11 @@ php artisan db:seed
 Akun Admin Utama dibuat secara aman melalui `InitialSetupSeeder` (tidak ada halaman registrasi publik):
 - Anda dapat mengatur `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_EMAIL`, dan `INITIAL_ADMIN_PASSWORD` di `.env` sebelum menjalankan `php artisan db:seed`.
 - Pada mode `local`, jika `INITIAL_ADMIN_PASSWORD` belum diisi, seeder membuat akun pengembangan dengan username `admin` (`admin@poinkader.id`) dan password `AdminPoinKader#2026`. **Segera ubah password setelah login pertama.**
+
+ID Anggota: IPNU-2026-0001
+Username: bima_pratama
+Password Awal: bima9898
+
 - Pada mode `production`, `INITIAL_ADMIN_PASSWORD` wajib disetel melalui environment variable.
 
 ### Logo & Banner Resmi IPNU & IPPNU Desa Nglarangan

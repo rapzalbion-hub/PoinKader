@@ -8,6 +8,7 @@ use App\Models\Member;
 use App\Models\User;
 use Database\Seeders\InitialSetupSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class UserManagementTest extends TestCase
@@ -20,22 +21,30 @@ class UserManagementTest extends TestCase
         $this->seed(InitialSetupSeeder::class);
     }
 
-    public function test_admin_utama_dapat_membuat_mengedit_dan_menonaktifkan_pengurus(): void
+    public function test_admin_utama_dapat_mengangkat_anggota_menjadi_pengurus_dan_menonaktifkannya(): void
     {
         $admin = User::where('role', UserRole::AdminUtama->value)->firstOrFail();
+        $member = Member::factory()->ipnu()->create([
+            'full_name' => 'Ahmad Kader Aktif',
+            'member_code' => 'IPNU-2026-0001',
+        ]);
 
         $this->actingAs($admin)
             ->post(route('admin.pengurus.store'), [
-                'name' => 'Ahmad Pengurus',
-                'username' => 'pengurus_ahmad',
-                'email' => 'ahmad.pengurus@nglarangan.id',
-                'password' => 'Rahasia#123',
-                'password_confirmation' => 'Rahasia#123',
+                'member_id' => $member->id,
             ])
             ->assertRedirect(route('admin.pengurus.index'));
 
-        $pengurus = User::where('username', 'pengurus_ahmad')->firstOrFail();
+        $pengurus = $member->user->fresh();
         $this->assertSame(UserRole::Pengurus, $pengurus->role);
+        $this->assertSame('Ahmad Kader Aktif', $pengurus->name);
+
+        // Tidak dapat diangkat dua kali sebagai Pengurus
+        $this->actingAs($admin)
+            ->post(route('admin.pengurus.store'), [
+                'member_id' => $member->id,
+            ])
+            ->assertSessionHasErrors('member_id');
 
         $this->actingAs($admin)
             ->patch(route('admin.pengurus.toggle-status', $pengurus))
@@ -44,17 +53,14 @@ class UserManagementTest extends TestCase
         $this->assertFalse($pengurus->fresh()->is_active);
     }
 
-    public function test_pengurus_tidak_dapat_mengakses_atau_membuat_akun_pengurus(): void
+    public function test_pengurus_tidak_dapat_mengakses_atau_mengangkat_pengurus(): void
     {
         $pengurus = User::factory()->pengurus()->create();
+        $member = Member::factory()->ippnu()->create();
 
         $this->actingAs($pengurus)->get(route('admin.pengurus.index'))->assertForbidden();
         $this->actingAs($pengurus)->post(route('admin.pengurus.store'), [
-            'name' => 'Pengurus Ilegal',
-            'username' => 'ilegal_pengurus',
-            'email' => 'ilegal@nglarangan.id',
-            'password' => 'Rahasia#123',
-            'password_confirmation' => 'Rahasia#123',
+            'member_id' => $member->id,
         ])->assertForbidden();
     }
 
@@ -65,21 +71,40 @@ class UserManagementTest extends TestCase
         $this->actingAs($pengurus)
             ->post(route('pengurus.members.store'), [
                 'full_name' => 'Siti Fatimah',
-                'username' => 'siti_ippnu',
                 'email' => 'siti@nglarangan.id',
-                'password' => 'Kader#1234',
-                'password_confirmation' => 'Kader#1234',
-                'member_code' => 'IPPNU-001',
                 'organization' => Organization::IPPNU->value,
                 'phone' => '081234567890',
                 'address' => 'Desa Nglarangan RT 01',
                 'joined_at' => '2026-01-10',
             ])
-            ->assertRedirect();
+            ->assertRedirect()
+            ->assertSessionHas('generated_credentials', [
+                'member_code' => 'IPPNU-2026-0001',
+                'username' => 'siti_fatimah',
+                'password' => 'siti7890',
+            ]);
 
-        $member = Member::where('member_code', 'IPPNU-001')->firstOrFail();
+        $member = Member::with('user')->where('full_name', 'Siti Fatimah')->firstOrFail();
+        $this->assertSame('IPPNU-2026-0001', $member->member_code);
+        $this->assertSame('siti_fatimah', $member->user->username);
+        $this->assertTrue(Hash::check('siti7890', $member->user->password));
         $this->assertSame(Organization::IPPNU, $member->organization);
         $this->assertSame('P', $member->gender);
+
+        // Nama sama tetap mendapat username unik (_2), password otomatis dari nama depan + 4 digit akhir WA
+        $this->actingAs($pengurus)
+            ->post(route('pengurus.members.store'), [
+                'full_name' => 'Siti Fatimah',
+                'email' => 'siti2@nglarangan.id',
+                'organization' => Organization::IPPNU->value,
+                'phone' => '0857-1122-4321',
+                'joined_at' => '2026-03-15',
+            ])
+            ->assertRedirect();
+
+        $secondMember = Member::with('user')->where('member_code', 'IPPNU-2026-0002')->firstOrFail();
+        $this->assertSame('siti_fatimah_2', $secondMember->user->username);
+        $this->assertTrue(Hash::check('siti4321', $secondMember->user->password));
 
         Member::factory()->ipnu()->create(['full_name' => 'Budi Santoso']);
 
@@ -89,6 +114,21 @@ class UserManagementTest extends TestCase
         $response->assertOk();
         $response->assertSee('Siti Fatimah');
         $response->assertDontSee('Budi Santoso');
+    }
+
+    public function test_pembuatan_anggota_menolak_nomor_wa_kurang_dari_4_digit(): void
+    {
+        $pengurus = User::factory()->pengurus()->create();
+
+        $this->actingAs($pengurus)
+            ->post(route('pengurus.members.store'), [
+                'full_name' => 'Ahmad Kader',
+                'email' => 'ahmad@nglarangan.id',
+                'organization' => Organization::IPNU->value,
+                'phone' => '081',
+                'joined_at' => '2026-04-01',
+            ])
+            ->assertSessionHasErrors('phone');
     }
 
     public function test_anggota_tidak_dapat_mengakses_manajemen_anggota_atau_pengurus(): void

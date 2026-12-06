@@ -36,6 +36,7 @@
     <thead>
         <tr>
             <th>Nama Pengurus</th>
+            <th>Asal Organisasi / ID</th>
             <th>Username</th>
             <th>Email</th>
             <th>Login Terakhir</th>
@@ -47,6 +48,16 @@
         @forelse($pengurusList as $item)
             <tr>
                 <td class="fw-semibold text-dark pk-col-nowrap">{{ $item->name }}</td>
+                <td class="pk-col-nowrap">
+                    @if($item->member)
+                        <span class="pk-badge pk-badge-{{ strtolower($item->member->organization->value) }}">
+                            {{ $item->member->organization->value }}
+                        </span>
+                        <span class="small text-secondary ms-1 font-monospace">{{ $item->member->member_code }}</span>
+                    @else
+                        <span class="small text-secondary">-</span>
+                    @endif
+                </td>
                 <td class="small pk-col-nowrap">{{ '@' . $item->username }}</td>
                 <td class="small pk-col-nowrap">{{ $item->email }}</td>
                 <td class="small pk-col-nowrap">{{ $item->last_login_at ? $item->last_login_at->diffForHumans() : 'Belum pernah' }}</td>
@@ -79,8 +90,8 @@
             </tr>
         @empty
             <tr>
-                <td colspan="6">
-                    <x-empty-state icon="bi-person-badge" title="Belum ada akun pengurus" description="Tambahkan akun Pengurus untuk membantu operasional kegiatan dan verifikasi presensi." />
+                <td colspan="7">
+                    <x-empty-state icon="bi-person-badge" title="Belum ada akun pengurus" description="Klik Tambah Pengurus untuk memilih anggota yang akan dijadikan Pengurus." />
                 </td>
             </tr>
         @endforelse

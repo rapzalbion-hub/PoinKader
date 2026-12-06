@@ -31,7 +31,6 @@ class UpdateMemberRequest extends FormRequest
             'username' => ['required', 'string', 'min:3', 'max:100', 'alpha_dash', Rule::unique('users', 'username')->ignore($member->user_id)],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($member->user_id)],
             'password' => ['nullable', 'confirmed', Password::min(8)],
-            'member_code' => ['nullable', 'string', 'max:50', Rule::unique('members', 'member_code')->ignore($member->id)],
             'organization' => ['required', Rule::in(Organization::values())],
             'phone' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:1000'],

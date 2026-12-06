@@ -5,6 +5,22 @@
 @section('page-subtitle', $member->organization->value . ' — ' . $member->full_name)
 
 @section('content')
+@if(session('generated_credentials'))
+    @php($creds = session('generated_credentials'))
+    <div class="alert alert-success border-success bg-white shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4" role="alert" style="border-radius:12px;">
+        <div>
+            <div class="fw-bold text-success mb-1"><i class="bi bi-key-fill me-1"></i> Kredensial Akun Anggota Baru</div>
+            <div class="small text-secondary mb-1">Catat dan serahkan informasi login berikut kepada kader (password awal hanya ditampilkan sekali):</div>
+            <div class="d-flex flex-wrap gap-3 small">
+                <span>ID Anggota: <strong class="font-monospace text-dark">{{ $creds['member_code'] }}</strong></span>
+                <span>Username: <strong class="font-monospace text-dark">{{ $creds['username'] }}</strong></span>
+                <span>Password Awal: <strong class="font-monospace text-dark">{{ $creds['password'] }}</strong></span>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+    </div>
+@endif
+
 <div class="row g-3 mb-4">
     <div class="col-lg-4">
         <div class="pk-card p-4 text-center h-100">

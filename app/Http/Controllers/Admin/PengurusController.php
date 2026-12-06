@@ -6,20 +6,26 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Users\StorePengurusRequest;
 use App\Http\Requests\Users\UpdatePengurusRequest;
+use App\Models\Member;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class PengurusController extends Controller
 {
-    public function __construct(private readonly AuditLogService $auditLog) {}
+    public function __construct(
+        private readonly AuditLogService $auditLog,
+        private readonly NotificationService $notificationService
+    ) {}
 
     public function index(Request $request): View
     {
-        $query = User::where('role', UserRole::Pengurus->value);
+        $query = User::with('member')->where('role', UserRole::Pengurus->value);
 
         if ($search = trim((string) $request->input('search'))) {
             $query->where(function ($q) use ($search) {
@@ -40,33 +46,55 @@ class PengurusController extends Controller
 
     public function create(): View
     {
-        return view('admin.pengurus.create');
+        $eligibleMembers = Member::with('user')
+            ->where('status', 'active')
+            ->whereHas('user', fn ($q) => $q
+                ->where('role', UserRole::Anggota->value)
+                ->where('is_active', true))
+            ->orderBy('full_name')
+            ->get();
+
+        return view('admin.pengurus.create', compact('eligibleMembers'));
     }
 
     public function store(StorePengurusRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $memberId = $request->integer('member_id');
 
-        $pengurus = User::create([
-            'name' => $data['name'],
-            'username' => $data['username'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'role' => UserRole::Pengurus,
-            'is_active' => true,
-        ]);
+        $pengurus = DB::transaction(function () use ($memberId, $request) {
+            $member = Member::with('user')->lockForUpdate()->findOrFail($memberId);
+            $user = $member->user;
 
-        $this->auditLog->log(
-            action: 'pengurus.created',
-            description: "Akun Pengurus {$pengurus->name} ({$pengurus->username}) dibuat oleh Admin Utama.",
-            auditable: $pengurus,
-            newValues: ['name' => $pengurus->name, 'username' => $pengurus->username, 'email' => $pengurus->email],
-            actor: $request->user()
-        );
+            $oldRole = $user->role->value;
+            $user->update([
+                'name' => $member->full_name,
+                'role' => UserRole::Pengurus,
+            ]);
+
+            $this->auditLog->log(
+                action: 'pengurus.promoted_from_member',
+                description: "Anggota {$member->full_name} ({$user->username}) diangkat menjadi Pengurus oleh Admin Utama.",
+                auditable: $user,
+                oldValues: ['role' => $oldRole],
+                newValues: ['role' => UserRole::Pengurus->value, 'member_id' => $member->id],
+                actor: $request->user()
+            );
+
+            $this->notificationService->sendToUser(
+                user: $user,
+                type: 'role_promoted',
+                title: 'Pengangkatan Sebagai Pengurus',
+                message: 'Akun Anda telah diangkat menjadi Pengurus POIN KADER oleh Admin Utama. Silakan login kembali untuk mengakses dashboard Pengurus.',
+                actionUrl: route('pengurus.dashboard', [], false),
+                data: ['new_role' => UserRole::Pengurus->value]
+            );
+
+            return $user;
+        });
 
         return redirect()
             ->route('admin.pengurus.index')
-            ->with('success', "Akun Pengurus {$pengurus->name} berhasil dibuat.");
+            ->with('success', "Anggota {$pengurus->name} berhasil dijadikan Pengurus.");
     }
 
     public function edit(User $pengurus): View

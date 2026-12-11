@@ -18,7 +18,7 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    'default' => env('log_channel', env('LOG_CHANNEL', 'stack')),
 
     /*
     |--------------------------------------------------------------------------

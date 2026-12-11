@@ -35,7 +35,7 @@
 
         <div class="col-md-3">
             <label class="form-label small mb-1">Filter Organisasi</label>
-            <select name="organization" class="form-select form-select-sm">
+            <select name="organization" class="form-select form-select-sm" onchange="this.form.submit()">
                 <option value="">Gabungan IPNU &amp; IPPNU</option>
                 <option value="IPNU" @selected($organization === 'IPNU')>Khusus IPNU</option>
                 <option value="IPPNU" @selected($organization === 'IPPNU')>Khusus IPPNU</option>

@@ -11,11 +11,13 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias([
-            'role' => \App\Http\Middleware\EnsureUserHasRole::class,
-            'active' => \App\Http\Middleware\EnsureUserIsActive::class,
-        ]);
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->trustProxies(at: '*');
+
+    $middleware->alias([
+        'role' => \App\Http\Middleware\EnsureUserHasRole::class,
+        'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+    ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(function (Request $request) {

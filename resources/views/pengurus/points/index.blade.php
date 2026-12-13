@@ -42,6 +42,32 @@
         </form>
     </x-slot:filters>
 
+    <x-slot:mobileContent>
+        <div class="pk-mobile-record-list">
+            @forelse($transactions as $tx)
+                <article class="pk-mobile-record-card pk-point-mobile-card">
+                    <div class="pk-point-mobile-heading">
+                        <div class="min-w-0">
+                            <h3 class="pk-point-mobile-member">{{ $tx->member->full_name }}</h3>
+                            <span class="pk-badge pk-badge-{{ strtolower($tx->member->organization->value) }}">{{ $tx->member->organization->value }}</span>
+                        </div>
+                        <x-status-badge :type="$tx->transaction_type->badgeColor()">{{ $tx->transaction_type->value }}</x-status-badge>
+                    </div>
+                    <div class="pk-point-mobile-value {{ $tx->points >= 0 ? 'text-success' : 'text-danger' }}">
+                        {{ $tx->points >= 0 ? '+' : '' }}{{ $tx->points }} <span>pt</span>
+                    </div>
+                    <div class="pk-point-mobile-meta">
+                        <div><span class="pk-mobile-record-label">Waktu</span><span>{{ $tx->transacted_at->translatedFormat('d M Y, H:i') }}</span></div>
+                        <div><span class="pk-mobile-record-label">Periode</span><span>{{ $tx->period->name }}</span></div>
+                    </div>
+                    <p class="pk-point-mobile-reason">{{ $tx->reason }}</p>
+                </article>
+            @empty
+                <x-empty-state icon="bi-coin" title="Belum ada transaksi poin" />
+            @endforelse
+        </div>
+    </x-slot:mobileContent>
+
     <thead>
         <tr>
             <th>Waktu</th>

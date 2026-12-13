@@ -50,62 +50,128 @@
     </form>
 </div>
 
-<x-data-table
-    :title="$type === 'monthly' ? 'Leaderboard Bulan ' . \Carbon\Carbon::createFromFormat('Y-m', $monthParam)->translatedFormat('F Y') : 'Leaderboard ' . ($selectedPeriod?->name ?? 'Periode')"
-    :subtitle="$organization ? 'Filter Organisasi: ' . $organization : 'Gabungan IPNU & IPPNU Desa Nglarangan'"
->
-    <thead>
-        <tr>
-            <th style="width:85px;">Peringkat</th>
-            <th>Nama Kader</th>
-            <th>Organisasi</th>
-            <th class="text-center">Presensi Disetujui</th>
-            <th class="text-end">Total Poin</th>
-        </tr>
-    </thead>
-    <tbody>
-        @forelse($rankings as $row)
-            @php
-                $isMe = auth()->user()->member?->id === $row->id;
-            @endphp
-            <tr class="{{ $isMe ? 'table-success' : '' }}">
-                <td class="pk-col-nowrap">
-                    @if($row->rank === 1)
-                        <span class="pk-badge pk-badge-warning"><i class="bi bi-trophy-fill"></i> #1</span>
-                    @elseif($row->rank === 2)
-                        <span class="pk-badge pk-badge-secondary"><i class="bi bi-award-fill"></i> #2</span>
-                    @elseif($row->rank === 3)
-                        <span class="pk-badge pk-badge-info"><i class="bi bi-award"></i> #3</span>
+@php
+    $leaderboardTitle = $type === 'monthly'
+        ? 'Leaderboard Bulan ' . \Carbon\Carbon::createFromFormat('Y-m', $monthParam)->translatedFormat('F Y')
+        : 'Leaderboard ' . ($selectedPeriod?->name ?? 'Periode');
+    $leaderboardSubtitle = $organization
+        ? 'Peringkat kader ' . $organization
+        : 'Gabungan IPNU & IPPNU Desa Nglarangan';
+    $podiumRankings = collect([$rankings->get(1), $rankings->get(0), $rankings->get(2)])->filter();
+    $remainingRankings = $rankings->skip(3);
+    $currentMemberId = auth()->user()->member?->id;
+@endphp
+
+<section class="pk-card pk-leaderboard-card" aria-labelledby="leaderboardHeading">
+    <div class="pk-card-header">
+        <div class="min-w-0">
+            <h2 id="leaderboardHeading" class="h6 mb-0">{{ $leaderboardTitle }}</h2>
+            <p class="small text-secondary mb-0 mt-1">{{ $leaderboardSubtitle }}</p>
+        </div>
+        @if($organization)
+            <span class="pk-badge pk-badge-{{ strtolower($organization) }}">{{ $organization }}</span>
+        @endif
+    </div>
+
+    @if($podiumRankings->isNotEmpty())
+        <div class="pk-leaderboard-podium" aria-label="Tiga peringkat teratas">
+            @foreach($podiumRankings as $row)
+                @php
+                    $isMe = $currentMemberId === $row->id;
+                    $memberInitials = collect(explode(' ', trim($row->full_name)))
+                        ->filter()
+                        ->take(2)
+                        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+                        ->implode('');
+                @endphp
+                <article class="pk-podium-card pk-podium-card-{{ $row->rank }}{{ $isMe ? ' is-current-member' : '' }}">
+                    <div class="pk-podium-rank pk-podium-rank-{{ $row->rank }}">
+                        <i class="bi {{ $row->rank === 1 ? 'bi-trophy-fill' : 'bi-award-fill' }}" aria-hidden="true"></i>
+                        <span>#{{ $row->rank }}</span>
+                    </div>
+
+                    @if($row->photo_path)
+                        <img
+                            src="{{ asset('storage/' . $row->photo_path) }}"
+                            alt="Foto {{ $row->full_name }}"
+                            class="pk-podium-avatar"
+                            width="72"
+                            height="72"
+                        >
                     @else
-                        <span class="fw-bold text-secondary">#{{ $row->rank }}</span>
+                        <span class="pk-podium-avatar pk-podium-initials" aria-hidden="true">{{ $memberInitials }}</span>
                     @endif
-                </td>
-                <td class="pk-col-nowrap">
-                    <div class="fw-semibold text-dark">
+
+                    <h3 class="pk-podium-name" title="{{ $row->full_name }}">
                         {{ $row->full_name }}
                         @if($isMe)
-                            <span class="pk-badge pk-badge-emerald ms-1">Anda</span>
+                            <span class="pk-badge pk-badge-emerald">Anda</span>
                         @endif
-                    </div>
-                    @if($row->member_code)
-                        <div class="small text-secondary">{{ $row->member_code }}</div>
-                    @endif
-                </td>
-                <td class="pk-col-nowrap">
+                    </h3>
                     <span class="pk-badge pk-badge-{{ strtolower($row->organization->value) }}">{{ $row->organization->value }}</span>
-                </td>
-                <td class="text-center pk-col-nowrap small fw-semibold">{{ $row->approved_attendances }}</td>
-                <td class="text-end pk-col-nowrap fw-bold fs-6" style="color:var(--pk-primary);">
-                    {{ number_format($row->total_points) }} pt
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="5">
-                    <x-empty-state icon="bi-trophy" title="Belum ada data peringkat" description="Peringkat akan muncul setelah ada anggota aktif dan transaksi poin pada periode ini." />
-                </td>
-            </tr>
-        @endforelse
-    </tbody>
-</x-data-table>
+                    @if($row->member_code)
+                        <span class="pk-podium-member-code">{{ $row->member_code }}</span>
+                    @endif
+                    <div class="pk-podium-score">{{ number_format($row->total_points) }} <span>pt</span></div>
+                    <div class="pk-podium-attendance">{{ $row->approved_attendances }} presensi</div>
+                </article>
+            @endforeach
+        </div>
+    @endif
+
+    @if($remainingRankings->isNotEmpty())
+        <div class="pk-leaderboard-list">
+            <h3 class="pk-leaderboard-list-heading">Peringkat selanjutnya</h3>
+            @foreach($remainingRankings as $row)
+                @php
+                    $isMe = $currentMemberId === $row->id;
+                    $memberInitials = collect(explode(' ', trim($row->full_name)))
+                        ->filter()
+                        ->take(2)
+                        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+                        ->implode('');
+                @endphp
+                <article class="pk-leaderboard-row{{ $isMe ? ' is-current-member' : '' }}">
+                    <span class="pk-leaderboard-row-rank">{{ $row->rank }}</span>
+                    @if($row->photo_path)
+                        <img
+                            src="{{ asset('storage/' . $row->photo_path) }}"
+                            alt=""
+                            class="pk-leaderboard-row-avatar"
+                            width="42"
+                            height="42"
+                        >
+                    @else
+                        <span class="pk-leaderboard-row-avatar pk-podium-initials" aria-hidden="true">{{ $memberInitials }}</span>
+                    @endif
+                    <div class="pk-leaderboard-row-member">
+                        <div class="pk-leaderboard-row-name">
+                            {{ $row->full_name }}
+                            @if($isMe)
+                                <span class="pk-badge pk-badge-emerald">Anda</span>
+                            @endif
+                        </div>
+                        <div class="pk-leaderboard-row-meta">
+                            <span class="pk-badge pk-badge-{{ strtolower($row->organization->value) }}">{{ $row->organization->value }}</span>
+                            @if($row->member_code)
+                                <span>{{ $row->member_code }}</span>
+                            @endif
+                            <span>{{ $row->approved_attendances }} presensi</span>
+                        </div>
+                    </div>
+                    <div class="pk-leaderboard-row-score">
+                        <strong>{{ number_format($row->total_points) }}</strong>
+                        <span>pt</span>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    @elseif($rankings->isEmpty())
+        <x-empty-state
+            icon="bi-trophy"
+            title="Belum ada data peringkat"
+            description="Peringkat akan muncul setelah ada anggota aktif dan transaksi poin pada periode ini."
+        />
+    @endif
+</section>
 @endsection

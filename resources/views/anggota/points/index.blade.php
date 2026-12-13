@@ -27,6 +27,28 @@
 </div>
 
 <x-data-table title="Rincian Transaksi Poin Pribadi">
+    <x-slot:mobileContent>
+        <div class="pk-mobile-record-list">
+            @forelse($transactions as $tx)
+                <article class="pk-mobile-record-card pk-point-mobile-card">
+                    <div class="pk-point-mobile-heading">
+                        <span class="pk-mobile-record-label">{{ $tx->transacted_at->translatedFormat('d M Y, H:i') }}</span>
+                        <x-status-badge :type="$tx->transaction_type->badgeColor()">{{ $tx->transaction_type->label() }}</x-status-badge>
+                    </div>
+                    <div class="pk-point-mobile-value {{ $tx->points >= 0 ? 'text-success' : 'text-danger' }}">
+                        {{ $tx->points >= 0 ? '+' : '' }}{{ $tx->points }} <span>pt</span>
+                    </div>
+                    <p class="pk-point-mobile-reason">{{ $tx->reason }}</p>
+                    <div class="pk-point-mobile-meta">
+                        <div><span class="pk-mobile-record-label">Periode</span><span>{{ $tx->period->name }}</span></div>
+                    </div>
+                </article>
+            @empty
+                <x-empty-state icon="bi-coin" title="Belum ada transaksi poin" description="Poin akan tercatat otomatis setelah presensi kegiatan Anda disetujui Pengurus." />
+            @endforelse
+        </div>
+    </x-slot:mobileContent>
+
     <thead>
         <tr>
             <th>Tanggal</th>

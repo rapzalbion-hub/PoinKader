@@ -1,6 +1,7 @@
 @props([
     'title' => null,
     'subtitle' => null,
+    'tableClass' => '',
 ])
 
 <div class="pk-card overflow-hidden">
@@ -28,8 +29,14 @@
         </div>
     @endisset
 
-    <div class="table-responsive">
-        <table class="table pk-table">
+    @isset($mobileContent)
+        <div class="pk-data-table-mobile-content d-lg-none">
+            {{ $mobileContent }}
+        </div>
+    @endisset
+
+    <div class="table-responsive {{ $tableClass }}">
+        <table class="table pk-table pk-responsive-table" role="table">
             {{ $slot }}
         </table>
     </div>

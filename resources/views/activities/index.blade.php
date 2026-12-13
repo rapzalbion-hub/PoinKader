@@ -52,6 +52,67 @@
         </form>
     </x-slot:filters>
 
+    <x-slot:mobileContent>
+        <div class="pk-mobile-record-list">
+            @forelse($activities as $activity)
+                <article class="pk-mobile-record-card pk-activity-mobile-card">
+                    <div class="pk-activity-mobile-heading">
+                        <div class="min-w-0">
+                            <div class="pk-activity-mobile-category">{{ $activity->category->name }}</div>
+                            <h3 class="pk-activity-mobile-title">{{ $activity->title }}</h3>
+                            <div class="pk-activity-mobile-location">
+                                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                {{ $activity->location }}
+                            </div>
+                        </div>
+                        <x-status-badge :type="$activity->status->badgeColor()">{{ $activity->status->label() }}</x-status-badge>
+                    </div>
+
+                    <div class="pk-activity-mobile-details">
+                        <div>
+                            <span class="pk-mobile-record-label">Jadwal</span>
+                            <span>{{ $activity->activity_date->translatedFormat('d M Y') }}</span>
+                            <span class="text-secondary">{{ substr($activity->start_time, 0, 5) }}–{{ substr($activity->end_time, 0, 5) }} WIB</span>
+                        </div>
+                        <div>
+                            <span class="pk-mobile-record-label">Target</span>
+                            <span class="pk-badge pk-badge-{{ $activity->target_organization->value === 'GABUNGAN' ? 'emerald' : strtolower($activity->target_organization->value) }}">
+                                {{ $activity->target_organization->label() }}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="pk-mobile-record-label">Presensi</span>
+                            <strong>{{ $activity->attendances_count }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="pk-mobile-record-actions">
+                        <a href="{{ route($routePrefix . '.activities.show', $activity) }}" class="btn btn-sm btn-light border">
+                            <i class="bi bi-eye" aria-hidden="true"></i> Detail &amp; QR
+                        </a>
+                        <a href="{{ route($routePrefix . '.activities.edit', $activity) }}" class="btn btn-sm btn-light border">
+                            <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                        </a>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            data-confirm-action="{{ route($routePrefix . '.activities.destroy', $activity) }}"
+                            data-confirm-method="DELETE"
+                            data-confirm-title="Arsipkan / Hapus Kegiatan"
+                            data-confirm-message="Kegiatan '{{ $activity->title }}' akan dihapus jika belum memiliki riwayat, atau diarsipkan secara aman jika sudah memiliki riwayat presensi/poin."
+                            data-confirm-button="Lanjutkan"
+                            data-confirm-class="btn-danger"
+                        >
+                            <i class="bi bi-archive" aria-hidden="true"></i> Arsipkan
+                        </button>
+                    </div>
+                </article>
+            @empty
+                <x-empty-state icon="bi-calendar-event" title="Belum ada kegiatan" description="Klik Buat Kegiatan untuk menjadwalkan agenda IPNU, IPPNU, atau gabungan." />
+            @endforelse
+        </div>
+    </x-slot:mobileContent>
+
     <thead>
         <tr>
             <th>Kegiatan</th>

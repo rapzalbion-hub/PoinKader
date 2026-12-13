@@ -73,6 +73,23 @@
         </x-slot:actions>
     @endif
 
+    <x-slot:mobileContent>
+        <div class="pk-mobile-record-list">
+            @forelse($dataset['rows'] as $row)
+                <article class="pk-mobile-record-card pk-report-mobile-card">
+                    @foreach($row as $idx => $cell)
+                        <div class="pk-report-mobile-field {{ $loop->first ? 'pk-report-mobile-primary' : '' }}">
+                            <span class="pk-mobile-record-label">{{ $dataset['columns'][$idx] ?? 'Data' }}</span>
+                            <span>{{ $cell }}</span>
+                        </div>
+                    @endforeach
+                </article>
+            @empty
+                <x-empty-state icon="bi-file-earmark-bar-graph" title="Tidak ada data untuk filter ini" description="Ubah rentang tanggal atau filter laporan untuk menampilkan data." />
+            @endforelse
+        </div>
+    </x-slot:mobileContent>
+
     <thead>
         <tr>
             @foreach($dataset['columns'] as $col)

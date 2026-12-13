@@ -13,6 +13,40 @@ window.gsap = gsap;
 window.ScrollTrigger = ScrollTrigger;
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Keep table headers available as labels when data tables reflow into cards on mobile.
+    document.querySelectorAll('.pk-responsive-table').forEach((table) => {
+        const headers = Array.from(table.tHead?.rows[0]?.cells ?? []).map((header) => header.textContent.trim());
+
+        table.tHead?.setAttribute('role', 'rowgroup');
+        table.tBodies.forEach((body) => {
+            body.setAttribute('role', 'rowgroup');
+
+            Array.from(body.rows).forEach((row) => {
+                row.setAttribute('role', 'row');
+
+                const cells = Array.from(row.cells);
+                if (cells.length === 1 && cells[0].colSpan > 1) {
+                    row.classList.add('pk-responsive-table-empty-row');
+                    cells[0].classList.add('pk-responsive-table-empty-cell');
+                    cells[0].setAttribute('role', 'cell');
+                    return;
+                }
+
+                cells.forEach((cell, index) => {
+                    cell.setAttribute('role', 'cell');
+
+                    const label = document.createElement('span');
+                    label.className = 'pk-mobile-table-label';
+                    label.setAttribute('aria-hidden', 'true');
+                    label.textContent = headers[index] ?? '';
+                    cell.prepend(label);
+                });
+            });
+        });
+
+        table.querySelectorAll('thead th').forEach((header) => header.setAttribute('role', 'columnheader'));
+    });
+
     // Auto-show Bootstrap toasts
     document.querySelectorAll('.toast.pk-auto-toast').forEach((toastEl) => {
         const toast = new bootstrap.Toast(toastEl, { delay: 4500 });

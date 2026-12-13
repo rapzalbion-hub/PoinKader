@@ -51,6 +51,97 @@
         </form>
     </x-slot:filters>
 
+    <x-slot:mobileContent>
+        <div class="pk-mobile-record-list">
+            @forelse($attendances as $att)
+                @php
+                    $memberInitials = collect(explode(' ', trim($att->member->full_name)))
+                        ->filter()
+                        ->take(2)
+                        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+                        ->implode('');
+                @endphp
+                <article class="pk-mobile-record-card pk-attendance-mobile-card">
+                    <div class="pk-attendance-mobile-heading">
+                        <div class="pk-attendance-mobile-member">
+                            <span class="pk-attendance-mobile-avatar" aria-hidden="true">{{ $memberInitials }}</span>
+                            <div class="min-w-0">
+                                <h3 class="pk-attendance-mobile-name">{{ $att->member->full_name }}</h3>
+                                <span class="pk-badge pk-badge-{{ strtolower($att->member->organization->value) }}">{{ $att->member->organization->value }}</span>
+                            </div>
+                        </div>
+                        <x-status-badge :type="$att->status->badgeColor()">{{ $att->status->label() }}</x-status-badge>
+                    </div>
+
+                    <div class="pk-attendance-mobile-activity">
+                        <div class="pk-mobile-record-label">{{ $att->activity->title }}</div>
+                        <div class="small text-secondary">Sesi: {{ $att->qrSession->title }}</div>
+                    </div>
+
+                    <div class="pk-attendance-mobile-details">
+                        <div>
+                            <span class="pk-mobile-record-label">Waktu hadir</span>
+                            <span>{{ $att->checked_in_at->translatedFormat('d M Y, H:i') }} WIB</span>
+                        </div>
+                        <div>
+                            <span class="pk-mobile-record-label">Metode</span>
+                            <span>{{ $att->check_in_method === 'qr_scan' ? 'Scan QR Code' : 'Kode Manual' }}</span>
+                        </div>
+                    </div>
+
+                    @if($att->verifier)
+                        <div class="pk-attendance-mobile-verifier">
+                            Diverifikasi {{ $att->verified_at?->format('d/m/Y H:i') }} oleh {{ $att->verifier->name }}
+                        </div>
+                    @endif
+                    @if($att->rejection_reason)
+                        <div class="pk-attendance-mobile-rejection">
+                            <strong>Alasan penolakan:</strong> {{ $att->rejection_reason }}
+                        </div>
+                    @endif
+
+                    <div class="pk-mobile-record-actions pk-attendance-mobile-actions">
+                        @if($att->status === \App\Enums\AttendanceStatus::Pending)
+                            <form method="POST" action="{{ route($routePrefix . '.attendances.approve', $att) }}" class="pk-attendance-mobile-approve-form">
+                                @csrf
+                                @method('PATCH')
+                                <label for="participation_role_{{ $att->id }}" class="pk-mobile-record-label">Peran peserta</label>
+                                <select id="participation_role_{{ $att->id }}" name="participation_role" class="form-select form-select-sm" aria-label="Peran peserta">
+                                    <option value="peserta" @selected($att->participation_role === 'peserta')>Peserta</option>
+                                    <option value="panitia" @selected($att->participation_role === 'panitia')>Panitia</option>
+                                    <option value="pemateri" @selected($att->participation_role === 'pemateri')>Pemateri</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-emerald">
+                                    <i class="bi bi-check-lg" aria-hidden="true"></i> Setujui
+                                </button>
+                            </form>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#rejectAttendanceModal"
+                                data-reject-url="{{ route($routePrefix . '.attendances.reject', $att) }}"
+                                data-member-name="{{ $att->member->full_name }}"
+                            >
+                                <i class="bi bi-x-lg" aria-hidden="true"></i> Tolak
+                            </button>
+                        @elseif($att->status === \App\Enums\AttendanceStatus::Rejected)
+                            <form method="POST" action="{{ route($routePrefix . '.attendances.approve', $att) }}">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn btn-sm btn-outline-emerald">Setujui Ulang</button>
+                            </form>
+                        @else
+                            <span class="small text-secondary">Peran: {{ $att->participation_role }}</span>
+                        @endif
+                    </div>
+                </article>
+            @empty
+                <x-empty-state icon="bi-check2-square" title="Tidak ada data presensi" description="Belum ada data presensi pada filter ini." />
+            @endforelse
+        </div>
+    </x-slot:mobileContent>
+
     <thead>
         <tr>
             <th>Kader</th>

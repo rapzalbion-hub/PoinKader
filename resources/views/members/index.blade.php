@@ -41,6 +41,80 @@
         </form>
     </x-slot:filters>
 
+    <x-slot:mobileContent>
+        <div class="pk-member-mobile-list">
+            @forelse($members as $member)
+                @php
+                    $memberInitials = collect(explode(' ', trim($member->full_name)))
+                        ->filter()
+                        ->take(2)
+                        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+                        ->implode('');
+                    $isActive = $member->status === 'active' && $member->user->is_active;
+                @endphp
+                <article class="pk-member-mobile-card">
+                    <div class="pk-member-mobile-identity">
+                        @if($member->photo_path)
+                            <img src="{{ asset('storage/' . $member->photo_path) }}" alt="Foto {{ $member->full_name }}" class="pk-member-mobile-avatar" width="48" height="48">
+                        @else
+                            <span class="pk-member-mobile-avatar pk-member-mobile-initials" aria-hidden="true">{{ $memberInitials }}</span>
+                        @endif
+                        <div class="pk-member-mobile-name-block">
+                            <h3 class="pk-member-mobile-name">{{ $member->full_name }}</h3>
+                            <a class="pk-member-mobile-email" href="mailto:{{ $member->user->email }}">{{ $member->user->email }}</a>
+                        </div>
+                    </div>
+
+                    <div class="pk-member-mobile-identifiers">
+                        <div>
+                            <span class="pk-member-mobile-label">ID Anggota</span>
+                            <span class="pk-member-mobile-value">{{ $member->member_code ?? '-' }}</span>
+                        </div>
+                        <div>
+                            <span class="pk-member-mobile-label">Username</span>
+                            <span class="pk-member-mobile-value">{{ '@' . $member->user->username }}</span>
+                        </div>
+                    </div>
+
+                    <div class="pk-member-mobile-summary">
+                        <span class="pk-badge pk-badge-{{ strtolower($member->organization->value) }}">{{ $member->organization->value }}</span>
+                        <span class="pk-member-mobile-points">{{ number_format((int) ($member->total_points ?? 0)) }} <small>pt</small></span>
+                        <span class="pk-member-mobile-joined">Bergabung {{ $member->joined_at->translatedFormat('d M Y') }}</span>
+                        @if($isActive)
+                            <x-status-badge type="success" icon="bi-check-circle-fill">Aktif</x-status-badge>
+                        @else
+                            <x-status-badge type="secondary" icon="bi-slash-circle">Nonaktif</x-status-badge>
+                        @endif
+                    </div>
+
+                    <div class="pk-member-mobile-actions">
+                        <a href="{{ route($routePrefix . '.members.show', $member) }}" class="btn btn-sm btn-light border">
+                            <i class="bi bi-eye" aria-hidden="true"></i> Detail
+                        </a>
+                        <a href="{{ route($routePrefix . '.members.edit', $member) }}" class="btn btn-sm btn-light border">
+                            <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                        </a>
+                        <button
+                            type="button"
+                            class="btn btn-sm {{ $member->status === 'active' ? 'btn-outline-danger' : 'btn-outline-success' }}"
+                            data-confirm-action="{{ route($routePrefix . '.members.toggle-status', $member) }}"
+                            data-confirm-method="PATCH"
+                            data-confirm-title="{{ $member->status === 'active' ? 'Nonaktifkan Akun Anggota' : 'Aktifkan Kembali Anggota' }}"
+                            data-confirm-message="Yakin ingin {{ $member->status === 'active' ? 'menonaktifkan' : 'mengaktifkan kembali' }} akun {{ $member->full_name }}? Data riwayat presensi dan poin tetap terjaga."
+                            data-confirm-button="{{ $member->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}"
+                            data-confirm-class="{{ $member->status === 'active' ? 'btn-danger' : 'btn-emerald' }}"
+                        >
+                            <i class="bi {{ $member->status === 'active' ? 'bi-person-slash' : 'bi-person-check' }}" aria-hidden="true"></i>
+                            {{ $member->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}
+                        </button>
+                    </div>
+                </article>
+            @empty
+                <x-empty-state icon="bi-people" title="Belum ada data anggota" description="Klik tombol Tambah Anggota untuk mendaftarkan kader IPNU atau IPPNU." />
+            @endforelse
+        </div>
+    </x-slot:mobileContent>
+
     <thead>
         <tr>
             <th>Anggota</th>

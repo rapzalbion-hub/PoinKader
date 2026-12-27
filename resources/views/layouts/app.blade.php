@@ -44,7 +44,7 @@
         <div class="pk-sidebar-footer">
             <div class="d-flex align-items-center justify-content-between">
                 <span>Role Aktif</span>
-                <span class="badge bg-white bg-opacity-15 text-white fw-semibold">{{ $user->role->label() }}</span>
+                <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-white fw-semibold">{{ $user->role->label() }}</span>
             </div>
         </div>
     </aside>
